@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f2f1d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2f1d'/%3E%3Cpath d='M32 9 38 25 55 26 42 37 47 54 32 44 17 54 22 37 9 26 26 25Z' fill='%23d4b880'/%3E%3C/svg%3E">
+  <title>Cafe at the Ridge — Stars & Pines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--pine:#1f2f1d;--pine2:#2d4030;--ink:#1a1714;--paper:#f6f1ea;--cream:#fffdf9;--gold:#c4a55a;--ochre:#d4b880;--muted:#776d5d;--line:#e6dfd3;--green:#4a8a62;--radius:14px}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;line-height:1.5}button{font:inherit;cursor:pointer}header{background:var(--pine);color:var(--cream);padding:18px max(20px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font:500 20px 'Playfair Display',serif;letter-spacing:.02em}.brand small{display:block;font:500 10px 'DM Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ochre);margin-top:2px}.table-pill{padding:7px 12px;border-radius:99px;background:#ffffff16;color:#f6f1ea;font-size:12px}.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 112px}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}h1,h2,h3{font-family:'Playfair Display',serif;font-weight:500}h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:6px 0 8px;color:var(--pine)}.intro p{color:var(--muted);margin:0;max-width:510px;font-size:14px}.status-link{border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--pine);background:var(--cream);font-size:13px;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}.menu-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.menu-head h2{font-size:22px;margin:0;color:var(--pine)}.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{background:var(--cream);border-radius:var(--radius);padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 1px 0 #1a171408}.item-name{font-weight:600;font-size:14px}.category{grid-column:1/-1;color:#75664a;font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin:15px 2px 0}.item-price{color:var(--pine);font-weight:600;font-size:14px;white-space:nowrap}.add{border:1px solid var(--pine);color:var(--pine);background:transparent;border-radius:8px;padding:7px 10px;font-size:12px}.add:hover{background:var(--pine);color:white}.cart{position:sticky;top:18px;background:var(--pine);color:var(--cream);border-radius:18px;padding:20px}.cart h2{font-size:23px;margin:0}.cart-note{font-size:12px;color:#ffffffa8;margin:4px 0 14px}.cart-empty{padding:18px 0;color:#ffffffa8;font-size:13px;border-top:1px solid #ffffff24}.cart-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #ffffff24;font-size:13px}.qty{display:flex;align-items:center;gap:8px}.qty button{background:#ffffff18;border:0;color:white;width:26px;height:26px;border-radius:50%}.total{display:flex;justify-content:space-between;border-top:1px solid #ffffff48;padding:14px 0;font-weight:700}.place{width:100%;border:0;background:var(--ochre);color:var(--pine);border-radius:10px;padding:12px;font-weight:700}.place:disabled{opacity:.45;cursor:not-allowed}.notice{margin-top:12px;color:var(--muted);font-size:12px}.order-state{background:#fffdf9;border-radius:18px;padding:20px;margin:16px 0;border:1px solid var(--line)}.order-state h2{margin:0 0 8px;color:var(--pine)}.state-chip{display:inline-flex;padding:5px 10px;border-radius:99px;background:#dbe9dd;color:#28623e;font-size:12px;text-transform:capitalize}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);padding:12px 18px;background:var(--pine);color:white;border-radius:10px;transition:transform .2s;z-index:10}.toast.show{transform:translate(-50%,0)}.loading,.empty{text-align:center;color:var(--muted);padding:30px 12px;background:var(--cream);border-radius:var(--radius);grid-column:1/-1}@media(max-width:760px){header{padding:15px 18px}.wrap{padding:24px 16px 130px}.intro{display:block}.status-link{margin-top:14px}.layout{grid-template-columns:1fr}.menu{grid-template-columns:1fr}.cart{position:fixed;z-index:5;left:10px;right:10px;bottom:10px;top:auto;padding:14px 16px;max-height:52vh;overflow:auto;box-shadow:0 10px 40px #1114}.cart h2{font-size:19px}.cart-note{margin-bottom:8px}.cart-empty{padding:8px 0}.cart:not(.has-items){position:static;box-shadow:none}.cart:not(.has-items) .place{display:none}}
+  </style>
+</head>
+<body>
+  <header><div class="brand">Stars & Pines<small>Cafe at the ridge</small></div><div class="table-pill" id="table-label">Walk-in order</div></header>
+  <main class="wrap">
+    <div class="intro"><div><div class="eyebrow">Made for slow mornings</div><h1>Something good,<br>from the kitchen.</h1><p>Choose from the current menu. Your order goes straight to the cafe team, and you can follow its progress here.</p></div><button class="status-link" id="track-button" type="button" hidden>Track my order</button></div>
+    <section class="order-state" id="order-state" hidden></section>
+    <div class="layout"><section><div class="menu-head"><h2>Today's menu</h2><span class="eyebrow">Current availability</span></div><div class="menu" id="menu"><div class="loading">Loading the current menu…</div></div></section>
+      <aside class="cart" id="cart"><h2>Your order</h2><p class="cart-note">Check everything before sending to the kitchen.</p><div id="cart-lines" class="cart-empty">Your basket is empty.</div><div class="total"><span>Total</span><span id="total">INR 0</span></div><button class="place" id="place-order" type="button" disabled>Send order</button><p class="notice">Payment is settled with cafe staff. No payment is collected in this page.</p></aside>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../shared/api.js"></script>
+  <script>
+    const params=new URLSearchParams(location.search);
+    const rawTable=(params.get('table')||'').trim();
+    const tableLabel=rawTable && rawTable.length<=50 && !/[\u0000-\u001f]/.test(rawTable) ? rawTable : 'Takeaway';
+    document.getElementById('table-label').textContent=tableLabel;
+    const cart=new Map();
+    let itemsById=new Map();
+    let menuData={};
+    let activeOrderId=sessionStorage.getItem('sp_cafe_order_id')||'';
+    let orderInFlight=false;
+    let orderRequestKey=null;
+    const newIdempotencyKey=()=>window.crypto&&window.crypto.randomUUID?window.crypto.randomUUID():'cafe-'+Date.now()+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+    const escapeHtml=value=>{const el=document.createElement('span');el.textContent=String(value??'');return el.innerHTML};
+    const escapeAttr=value=>escapeHtml(value).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const money=value=>'INR '+Number(value||0).toFixed(0);
+    function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(el.timer);el.timer=setTimeout(()=>el.classList.remove('show'),2600)}
+    function renderMenu(){
+      const host=document.getElementById('menu');let html='';
+      Object.keys(menuData).sort().forEach(category=>{
+        html+='<div class="category">'+escapeHtml(category)+'</div>';
+        (menuData[category]||[]).forEach(item=>{
+          itemsById.set(item.id,item);
+          html+='<article class="item"><div><div class="item-name">'+escapeHtml(item.name)+'</div><div class="eyebrow">'+Number(item.prep_time_min||15)+' min preparation</div></div><div style="display:flex;align-items:center;gap:10px"><span class="item-price">'+money(item.price)+'</span><button class="add" data-add="'+escapeAttr(item.id)+'">Add</button></div></article>';
+        });
+      });
+      host.innerHTML=html||'<div class="empty">There are no available items right now.</div>';
+      host.querySelectorAll('[data-add]').forEach(btn=>btn.addEventListener('click',()=>change(btn.dataset.add,1)));
+    }
+    function change(id,delta){if(orderInFlight)return;orderRequestKey=null;const item=itemsById.get(id);if(!item)return;const q=Math.max(0,Math.min(50,(cart.get(id)||0)+delta));if(q)cart.set(id,q);else cart.delete(id);renderCart()}
+    function renderCart(){
+      const host=document.getElementById('cart-lines');let total=0,count=0,html='';
+      for(const [id,qty] of cart){const item=itemsById.get(id);total+=item.price*qty;count+=qty;html+='<div class="cart-row"><span>'+escapeHtml(item.name)+' · '+money(item.price)+'</span><span class="qty"><button data-dec="'+escapeHtml(id)+'" aria-label="Remove one">−</button>'+qty+'<button data-inc="'+escapeHtml(id)+'" aria-label="Add one">+</button></span></div>'}
+      host.className=html?'':'cart-empty';host.innerHTML=html||'Your basket is empty.';
+      host.querySelectorAll('[data-dec]').forEach(btn=>btn.addEventListener('click',()=>change(btn.dataset.dec,-1)));
+      host.querySelectorAll('[data-inc]').forEach(btn=>btn.addEventListener('click',()=>change(btn.dataset.inc,1)));
+      document.getElementById('total').textContent=money(total);
+      document.getElementById('place-order').disabled=count===0;
+      document.getElementById('cart').classList.toggle('has-items',count>0);
+    }
+    async function submitOrder(){
+      const button=document.getElementById('place-order');if(!cart.size||orderInFlight)return;if(!orderRequestKey)orderRequestKey=newIdempotencyKey();orderInFlight=true;button.disabled=true;button.textContent='Sending…';
+      try{
+        const response=await API.createOrder({order_type:'cafe',table_label:tableLabel,idempotency_key:orderRequestKey,items:[...cart].map(([menu_item_id,quantity])=>({menu_item_id,quantity}))});
+        activeOrderId=response.id;orderRequestKey=null;sessionStorage.setItem('sp_cafe_order_id',activeOrderId);cart.clear();renderCart();
+        document.getElementById('track-button').hidden=false;toast('Order sent to the cafe team');await refreshOrder();
+      }catch(error){toast('Order could not be sent: '+error.message)}finally{orderInFlight=false;button.textContent='Send order';button.disabled=cart.size===0}
+    }
+    async function refreshOrder(){
+      if(!activeOrderId)return;
+      try{const order=await API.getCafeOrder(activeOrderId);const el=document.getElementById('order-state');el.hidden=false;el.innerHTML='<h2>Order update</h2><p><span class="state-chip">'+escapeHtml(order.status)+'</span> · '+escapeHtml(order.id)+'</p><p>'+order.items.map(item=>escapeHtml(item.quantity+' × '+item.item_name)).join('<br>')+'</p><strong>'+money(order.total)+'</strong>';}
+      catch(_){sessionStorage.removeItem('sp_cafe_order_id');activeOrderId=''}
+    }
+    document.getElementById('place-order').addEventListener('click',submitOrder);
+    document.getElementById('track-button').addEventListener('click',()=>document.getElementById('order-state').scrollIntoView({behavior:'smooth'}));
+    API.getMenu().then(data=>{menuData=data||{};renderMenu()}).catch(()=>{document.getElementById('menu').innerHTML='<div class="empty">The current menu could not be loaded. Please ask cafe staff.</div>'});
+    refreshOrder();setInterval(refreshOrder,10000);
+  </script>
+</body>
+</html>
