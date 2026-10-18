@@ -1,132 +1,178 @@
 # Stars & Pines V2
 
-Local-first hospitality operations system for Stars & Pines, Kasar Devi.
+Local-first hospitality operations system for **Stars & Pines, Kasar Devi** — a guesthouse and café in the Kumaon Himalaya.
 
-## Architecture
+One Python backend, one SQLite file, five single-file web apps. No cloud between check-in and bill.
 
 ```
-┌─────────────────────────────────────────────────┐
-│                  FastAPI Backend                 │
-│  SQLite (sp_v2.db) — single file, no ORM        │
-│                                                  │
-│  /api/guests    /api/stays    /api/orders        │
-│  /api/ledger    /api/menu     /api/cleaning      │
-│  /api/staff     /api/tokens                      │
-└──────────┬──────────────────────┬────────────────┘
-           │                      │
-    ┌──────▼──────┐        ┌──────▼──────┐
-    │  GUEST      │        │  FAMILY     │
-    │  ENTRY      │        │  DASHBOARD  │
-    │             │        │             │
-    │ guest-entry │        │ family-     │
-    │ .html       │        │ dashboard   │
-    │             │        │ .html       │
-    │ Check-in    │        │             │
-    │ Token gen   │        │ Kitchen     │
-    │ QR share    │        │ Orders      │
-    └─────────────┘        │ Requests    │
-                           │ Checkout    │
-                           │ Logs        │
-                           └──────┬──────┘
-                                  │
-                           ┌──────▼──────┐
-                           │  GUEST      │
-                           │  PORTAL     │
-                           │             │
-                           │ portal      │
-                           │ .html       │
-                           │             │
-                           │ Welcome     │
-                           │ Menu/Order  │
-                           │ Bill        │
-                           │ Cleaning    │
-                           └─────────────┘
+┌──────────────────────────────────────────────────┐
+│                 FastAPI Backend                   │
+│      SQLite (sp_v2.db) — raw SQL, no ORM          │
+│                                                   │
+│   /api/checkin  /api/orders   /api/kitchen/queue  │
+│   /api/bill/*   /api/inventory /api/dashboard     │
+│   /api/portal/{token}/*  /api/menu  /api/rooms    │
+└────────┬──────────┬──────────┬──────────┬────────┘
+         │          │          │          │
+   ┌─────▼────┐ ┌───▼────┐ ┌───▼─────┐ ┌──▼───────┐
+   │ GUEST    │ │ GUEST  │ │ FAMILY  │ │ CAFE     │
+   │ ENTRY    │ │ PORTAL │ │ APP     │ │ APP      │
+   │          │ │        │ │         │ │          │
+   │ Check-in │ │ Orders │ │ Kitchen │ │ Table    │
+   │ Rooms    │ │ Bill   │ │ House-  │ │ ordering │
+   │ Tokens   │ │ Cleaning│ │ keeping │ │ by QR/   │
+   │ & QR     │ │ Guide  │ │ Checkout│ │ table    │
+   └──────────┘ │ Perool │ │ Billing │ └──────────┘
+                │ Store  │ │ Logs    │
+                └────────┘ └─────────┘
 ```
 
-## Three Products
+## The apps
 
-### 1. Guest Entry (`guest-entry.html`)
-Front desk only. Staff enters guest details, assigns room, generates access token, shares QR via WhatsApp.
+| App | Path | Who uses it | What it does |
+|---|---|---|---|
+| **Guest Entry** | `/guest-entry/` | Front desk | Check guests in, assign room or dorm bed, generate the guest's portal token, share it as a QR code, check out and settle the bill |
+| **Guest Portal** | `/guest-portal/` | Guests, via QR link | Room info, food ordering, bill view, cleaning request, complaints, concierge requests, places guide, Perool store |
+| **Family App** | `/family-app/` | Owners & staff | Single-screen operations hub: live dashboard, arrivals/departures, kitchen queue, cleaning, checkout & billing, inventory, logs |
+| **Cafe App** | `/cafe/?table=Table 3` | Café tables | Walk-in table ordering; orders flow straight into the same kitchen queue |
+| **Static dashboard** | `stars-and-pines-dashboard.html` | Offline fallback | Standalone dashboard page that runs without the API |
 
-### 2. Guest Portal (`portal.html`)
-Guest scans QR → sees room details, orders food, requests cleaning, views running bill.
+All frontend apps are single-file HTML (no build step, no framework install) talking to the API via [`shared/api.js`](shared/api.js), with staff routes authenticated by a bearer token issued at `/api/staff/login`.
 
-### 3. Family Dashboard (`family-dashboard.html`)
-Operations hub for Mona, Raman, kitchen staff. Kitchen queue, order dispatch, guest requests, cleaning, checkout, inventory, logs.
+## Tech stack
 
-## Database
+- **Backend** — Python 3.10+, FastAPI, Uvicorn, Pydantic v2
+- **Database** — SQLite, raw SQL prepared statements (`api/schema.sql`), no ORM
+- **Auth** — staff login with PBKDF2-hashed PINs, login-rate limiting, per-request staff identity
+- **Guest access** — one-time portal tokens (no guest accounts, no passwords)
+- **Tests** — pytest endpoint & security-integrity suite (`tests/`)
 
-Single SQLite file (`sp_v2.db`). No ORM. Raw SQL only.
+## Quick start
 
-Core tables:
-- `guests` — guest master
-- `rooms` — rooms and dorm beds
-- `stays` — check-in/out, status, charges
-- `menu_items` — cafe menu
-- `orders` / `order_items` — food orders
-- `ledger_entries` — append-only billing
-- `staff` — PBKDF2-hashed PIN auth (legacy plaintext is upgraded at next successful login)
-- `cleaning_requests` — housekeeping queue
-- `guest_portal_tokens` — QR access tokens
+### Windows
 
-## Quick Start
+```bat
+setup.bat
+start.bat
+```
+
+### Linux / macOS
 
 ```bash
-# Install dependencies
+bash setup.sh
+bash start.sh
+```
+
+`setup` creates a virtualenv, installs dependencies, and initializes `sp_v2.db`. `start` runs Uvicorn on `0.0.0.0:8000` with reload.
+
+Then open:
+
+```
+Guest Entry   http://localhost:8000/guest-entry/
+Guest Portal  http://localhost:8000/guest-portal/
+Family App    http://localhost:8000/family-app/
+Cafe App      http://localhost:8000/cafe/?table=Table%201
+API docs      http://localhost:8000/docs
+```
+
+### Manual setup
+
+```bash
 pip install -r requirements.txt
-
-# Initialize database
-python scripts/init_db.py
-
-# Seed sample data
-python scripts/seed.py
-
-# Provision a staff PIN interactively (repeat for each active staff account)
-python scripts/set_staff_pin.py
-
-# Start server
+python scripts/init_db.py        # create database
+python scripts/seed.py           # optional sample data
+python scripts/set_staff_pin.py  # provision a staff PIN (repeat per staff account)
 uvicorn api.main:app --reload --port 8000
 ```
 
-Before network deployment, set a long random `SP_TOKEN_SECRET` in `.env`. An ephemeral secret is used if it is blank. Seeded staff records intentionally contain no default PINs; new PINs are hashed and never returned by the staff API.
+## Configuration
 
-## Design Principles
+Copy [`.env.example`](.env.example) to `.env`:
 
-1. **Local-first** — Kasar Devi network is unreliable. SQLite on disk.
-2. **Single file** — One `.db` file. Nightly backup to Google Drive.
-3. **No ORM** — Raman should be able to read raw SQL at 11 PM during peak season.
-4. **Append-only billing** — Ledger entries are never deleted. Soft deletes everywhere.
-5. **Timestamps UTC** — Frontend converts to IST for display.
+| Variable | Purpose |
+|---|---|
+| `SP_DB_PATH` | SQLite file location (default `./sp_v2.db`) |
+| `SP_TOKEN_SECRET` | Long random string — keeps staff sessions valid across server restarts. Ephemeral if blank |
+| `SP_CORS_ORIGINS` | Optional exact origins, only for a separately-hosted frontend |
+| `SP_BACKUP_DIR` / `SP_BACKUP_SCHEDULE` | Backup target and nightly time |
+| `SP_WHATSAPP_NUMBER` / `SP_WHATSAPP_API_KEY` | WhatsApp notifications (planned phase) |
 
-## Directory Structure
+Security notes:
+
+- Seeded staff accounts have **no default PIN**; PINs are hashed (PBKDF2) and provisioned interactively, and the staff API never returns PIN material.
+- A guest portal token only grants access to the stay it was issued for; the portal cannot itself assert that an outside payment succeeded (payment requests become a "settle with staff" concierge task).
+- Ledger entries are append-only; deletes elsewhere are soft deletes.
+
+## Data model (core tables)
+
+| Table | Contents |
+|---|---|
+| `guests` | Guest master record (name/phone/ID) |
+| `rooms`, `beds` | Private rooms and dorm berths |
+| `stays` | Check-in/out, status, booking number, charges |
+| `menu_items` | Café menu |
+| `orders`, `order_items` | Room and café orders; idempotency keys on order creation |
+| `ledger_entries` | Append-only billing (room nights, F&B, payments) |
+| `staff` | Staff accounts, PBKDF2 PINs |
+| `cleaning_requests` | Housekeeping queue |
+| `guest_portal_tokens` | QR access tokens |
+| `grievances`, `service_requests`, `notifications` | Guest concerns, experiences/concierge tasks, notices |
+| `places`, `perool_*` | Places guide and Perool store catalogue |
+
+## Design principles
+
+1. **Local-first** — Kasar Devi network is unreliable; everything runs on one machine against an on-disk SQLite file.
+2. **Single file** — one `.db`, backed up nightly (`scripts/backup.py`, scheduled at 02:00).
+3. **No ORM** — raw SQL in thin repositories; services hold business logic; routes stay boring.
+4. **Append-only billing** — the ledger is never rewritten.
+5. **Timestamps in UTC** — the frontend converts to IST for display.
+
+## Directory structure
 
 ```
-StarsPinesV2/
-├── api/                    # FastAPI backend
-│   ├── main.py             # Application entry
-│   ├── db.py               # SQLite connection
-│   ├── schema.sql          # Database schema
-│   ├── repositories/       # SQL queries (thin layer)
-│   ├── services/           # Business logic
-│   └── routes/             # HTTP endpoints
-├── frontend/               # Single-file HTML apps
-│   ├── guest-entry.html    # Check-in tool
-│   ├── portal.html         # Guest portal
-│   └── family-dashboard.html  # Operations dashboard
-├── assets/                 # Media storage
-├── backups/                # Nightly DB copies
-├── scripts/                # Init, seed, backup
-├── provision/              # systemd, nginx, launchers
-├── tests/                  # pytest
-└── docs/                   # Documentation
+starsandpinesv2/
+├── api/                      # FastAPI backend
+│   ├── main.py               # App entry, static app mounting
+│   ├── db.py                 # SQLite connection helpers
+│   ├── schema.sql            # Full DDL
+│   ├── security.py           # Token issuing, login limiting
+│   ├── repositories/         # SQL query layer (thin)
+│   ├── services/             # Business logic
+│   └── routes/               # HTTP endpoints
+├── guest-entry/              # Front-desk check-in app
+├── guest-portal/             # Guest-facing portal app
+├── family-app/               # Operations dashboard app
+├── cafe-app/                 # Café table ordering app
+├── shared/api.js             # Shared fetch/API client used by all apps
+├── stars-and-pines-dashboard.html  # Standalone offline dashboard
+├── scripts/                  # init_db, seed, backup, set_staff_pin
+├── assets/                   # Media storage (menu photos, scans, art)
+├── backups/                  # Nightly DB copies
+├── provision/                # systemd units, nginx config, Firefox kiosk, launchers
+├── tests/                    # pytest suite (endpoints + security integrity)
+├── docs/                     # Design system, audits, release reports, previews
+├── archive/                  # Archived Firebase version (read-only reference)
+├── setup.bat / setup.sh      # One-command environment setup
+└── start.bat / start.sh      # Run the server
 ```
+
+## Deployment
+
+The `provision/` directory holds everything needed for the guesthouse machine: systemd services (`starsandpines-web`, nightly backup timer), an nginx site config, Firefox kiosk setup, and desktop launchers per app. See [`provision/README.md`](provision/README.md).
+
+## Tests
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
+
+The suite covers API behavior end-to-end and a security-integrity pass (auth, token scoping, idempotency, ledger immutability).
 
 ## Migration from Firebase
 
-The existing Firebase version (`archive/firebase-version/`) is preserved as reference and fallback. V2 replaces it once stable.
+The original Firebase version lives in [`archive/firebase-version/`](archive/firebase-version/) as a read-only reference and fallback. V2 supersedes it once stable.
 
-1. Export Firebase data → CSV
-2. Run migration script
-3. Manual review 
-4. Switch frontend to FastAPI endpoints
-5. Archive Firebase (read-only, 90 days)
+## License
+
+Private — © Stars & Pines, Kasar Devi.
