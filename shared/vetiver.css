@@ -1,0 +1,369 @@
+/* ─────────────────────────────────────────────────────────────
+   Vetiver design language — shared across the four apps.
+   Dark pine ground, sand panels, gold frames, wide-tracked
+   uppercase display type, dotted leaders, botanical line art.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --v-ground:      #1d3a33;
+  --v-ground-deep: #152b26;
+  --v-ground-soft: #24463d;
+  --v-panel:       #cdbd8e;
+  --v-panel-soft:  #d9cba2;
+  --v-panel-deep:  #c2b07c;
+  --v-gold:        #eaa93e;
+  --v-gold-soft:   #f2c46e;
+  --v-cream:       #f2ebdc;
+  --v-ink:         #1d3a33;
+  --v-ink-soft:    rgba(29, 58, 51, 0.68);
+  --v-muted:       #9aa89e;
+  --v-line:        rgba(234, 169, 62, 0.38);
+  --v-line-soft:   rgba(242, 235, 220, 0.16);
+  --v-line-ink:    rgba(29, 58, 51, 0.28);
+  --v-green:       #4a8a62;
+  --v-red:         #c45a5a;
+  --v-alert:       #d4885a;
+  --v-serif:       'Playfair Display', Georgia, serif;
+  --v-text-serif:  'EB Garamond', Georgia, serif;
+  --v-sans:        'DM Sans', system-ui, sans-serif;
+}
+
+/* ── Display type ─────────────────────────────────────────── */
+.v-display {
+  font-family: var(--v-serif);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  line-height: 1.15;
+  color: var(--v-cream);
+}
+.v-display--ink { color: var(--v-ink); }
+.v-display--gold { color: var(--v-gold); }
+
+.v-eyebrow {
+  font-family: var(--v-sans);
+  font-size: 0.6rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+/* ── Section rule: ···· TITLE ···· ────────────────────────── */
+.v-rule {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--v-serif);
+  font-size: 0.78rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--v-gold);
+  margin: 26px 0 14px;
+}
+.v-rule:first-child { margin-top: 0; }
+.v-rule::before,
+.v-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-image: linear-gradient(90deg, var(--v-line) 50%, transparent 0);
+  background-size: 6px 1px;
+}
+.v-rule--ink { color: var(--v-ink); }
+.v-rule--ink::before,
+.v-rule--ink::after {
+  background-image: linear-gradient(90deg, var(--v-line-ink) 50%, transparent 0);
+}
+
+/* ── Sand panel with double rule ──────────────────────────── */
+.v-panel {
+  position: relative;
+  background: var(--v-panel);
+  color: var(--v-ink);
+  padding: 22px 20px;
+  border: 1px solid var(--v-ink);
+  box-shadow:
+    inset 0 0 0 4px var(--v-panel),
+    inset 0 0 0 5px rgba(29, 58, 51, 0.45);
+}
+.v-panel--dark {
+  background: var(--v-ground-deep);
+  color: var(--v-cream);
+  border-color: var(--v-line);
+  box-shadow:
+    inset 0 0 0 4px var(--v-ground-deep),
+    inset 0 0 0 5px var(--v-line);
+}
+.v-panel--flush { padding: 16px; }
+
+/* ── Leader row ───────────────────────────────────────────── */
+.v-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px dotted var(--v-line-ink);
+}
+.v-row:last-child { border-bottom: 0; }
+.v-row__num {
+  font-family: var(--v-serif);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--v-ink-soft);
+  min-width: 1.7em;
+}
+.v-row__body { min-width: 0; }
+.v-row__name {
+  font-family: var(--v-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--v-ink);
+}
+.v-row__desc {
+  font-family: var(--v-text-serif);
+  font-style: italic;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--v-ink-soft);
+  margin-top: 1px;
+}
+.v-row__leader {
+  flex: 1;
+  min-width: 12px;
+  border-bottom: 1px dotted rgba(29, 58, 51, 0.42);
+  transform: translateY(-3px);
+}
+.v-row__end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.v-row__price {
+  font-family: var(--v-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--v-ink);
+}
+
+/* ── Emblem ───────────────────────────────────────────────── */
+.v-emblem {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: var(--v-gold);
+}
+.v-emblem svg { display: block; }
+.v-emblem__word {
+  font-family: var(--v-serif);
+  font-size: 0.66rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--v-gold);
+}
+.v-emblem__sub {
+  font-family: var(--v-text-serif);
+  font-style: italic;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--v-muted);
+}
+
+/* ── Botanical corner ─────────────────────────────────────── */
+.v-corner {
+  position: absolute;
+  width: 108px;
+  height: 108px;
+  pointer-events: none;
+  color: var(--v-ink);
+  opacity: 0.32;
+}
+.v-corner--tl { top: 8px; left: 8px; }
+.v-corner--br { bottom: 8px; right: 8px; transform: rotate(180deg); }
+
+/* ── Page letter ──────────────────────────────────────────── */
+.v-page {
+  font-family: var(--v-serif);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  color: var(--v-muted);
+}
+
+/* ── Art plates ───────────────────────────────────────────── */
+.v-plates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.v-plate {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--v-ground-deep);
+  border: 1px solid var(--v-gold);
+  padding: 7px;
+}
+.v-plate::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  background: var(--v-ground-deep);
+}
+.v-plate::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(234, 169, 62, 0.5);
+  pointer-events: none;
+}
+.v-plate--1::before {
+  background:
+    radial-gradient(58% 52% at 30% 28%, #2f7fa8 0%, transparent 62%),
+    radial-gradient(52% 48% at 74% 70%, #b23a5e 0%, transparent 64%),
+    radial-gradient(42% 38% at 56% 16%, #eaa93e 0%, transparent 60%),
+    #0e211d;
+}
+.v-plate--2::before {
+  background:
+    radial-gradient(60% 55% at 68% 30%, #3f6fd0 0%, transparent 62%),
+    radial-gradient(50% 46% at 28% 72%, #d4885a 0%, transparent 64%),
+    radial-gradient(40% 36% at 50% 50%, #7a4fb0 0%, transparent 58%),
+    #0e211d;
+}
+.v-plate--3::before {
+  background:
+    radial-gradient(56% 50% at 34% 66%, #c94a3a 0%, transparent 62%),
+    radial-gradient(50% 46% at 70% 26%, #eaa93e 0%, transparent 60%),
+    radial-gradient(44% 40% at 52% 52%, #8a2f4a 0%, transparent 58%),
+    #0e211d;
+}
+.v-plate--4::before {
+  background:
+    radial-gradient(58% 52% at 66% 64%, #2f9a86 0%, transparent 62%),
+    radial-gradient(50% 46% at 30% 30%, #3f6fd0 0%, transparent 60%),
+    radial-gradient(42% 38% at 52% 50%, #eaa93e 0%, transparent 56%),
+    #0e211d;
+}
+.v-plate--5::before {
+  background:
+    radial-gradient(60% 54% at 30% 34%, #b04a8a 0%, transparent 62%),
+    radial-gradient(52% 48% at 72% 66%, #2f7fa8 0%, transparent 62%),
+    radial-gradient(40% 36% at 54% 18%, #f2c46e 0%, transparent 58%),
+    #0e211d;
+}
+.v-plate--6::before {
+  background:
+    radial-gradient(56% 50% at 68% 32%, #d4885a 0%, transparent 62%),
+    radial-gradient(50% 46% at 30% 70%, #4a8a62 0%, transparent 62%),
+    radial-gradient(42% 38% at 50% 50%, #eaa93e 0%, transparent 56%),
+    #0e211d;
+}
+
+/* ── Symbol legend ────────────────────────────────────────── */
+.v-symbols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.v-symbol {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--v-sans);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v-ink-soft);
+}
+.v-symbol svg { width: 13px; height: 13px; }
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.v-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 12px 20px;
+  border: 1px solid var(--v-gold);
+  background: var(--v-gold);
+  color: var(--v-ink);
+  font-family: var(--v-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.v-btn:hover { background: var(--v-gold-soft); }
+.v-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.v-btn--ghost {
+  background: transparent;
+  color: var(--v-gold);
+}
+.v-btn--ghost:hover { background: rgba(234, 169, 62, 0.12); }
+.v-btn--ink {
+  background: var(--v-ink);
+  border-color: var(--v-ink);
+  color: var(--v-cream);
+}
+.v-btn--ink:hover { background: var(--v-ground-soft); }
+.v-btn--sm { min-height: 34px; padding: 7px 12px; font-size: 0.58rem; }
+.v-btn--block { width: 100%; }
+
+/* ── Status chip ──────────────────────────────────────────── */
+.v-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  font-family: var(--v-sans);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.v-chip--ok { color: var(--v-green); }
+.v-chip--wait { color: var(--v-gold); }
+.v-chip--bad { color: var(--v-red); }
+.v-chip--mute { color: var(--v-muted); }
+
+/* ── Fields ───────────────────────────────────────────────── */
+.v-field { display: flex; flex-direction: column; gap: 6px; }
+.v-field > label {
+  font-family: var(--v-sans);
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--v-ink-soft);
+}
+.v-input {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--v-panel-soft);
+  border: 1px solid rgba(29, 58, 51, 0.35);
+  color: var(--v-ink);
+  font-family: var(--v-sans);
+  font-size: 0.9rem;
+  outline: none;
+}
+.v-input:focus { border-color: var(--v-ink); }
+.v-input::placeholder { color: rgba(29, 58, 51, 0.45); }
+
+/* ── Dark field (on ground) ───────────────────────────────── */
+.v-input--dark {
+  background: rgba(242, 235, 220, 0.06);
+  border-color: var(--v-line);
+  color: var(--v-cream);
+}
+.v-input--dark:focus { border-color: var(--v-gold); }
+.v-input--dark::placeholder { color: rgba(242, 235, 220, 0.4); }
+
+/* ── Reduced motion ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .v-btn { transition: none; }
+}
