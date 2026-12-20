@@ -91,6 +91,7 @@ mount_if_exists("/guest-entry", "guest-entry", "guest-entry")
 mount_if_exists("/guest-portal", "guest-portal", "guest-portal")
 mount_if_exists("/family-app", "family-app", "family-app")
 mount_if_exists("/cafe", "cafe-app", "cafe-app")
+mount_if_exists("/dashboard", "dashboard", "dashboard")
 mount_if_exists("/shared", "shared", "shared")
 
 
