@@ -32,6 +32,26 @@ class GrievanceRepository:
         return [dict(r) for r in rows]
 
     @staticmethod
+    def get_all(status: str | None = None) -> list[dict]:
+        """Staff-wide queue: every grievance, optionally filtered by status,
+        annotated with the guest and room it belongs to."""
+        sql = (
+            "SELECT gr.*, g.name AS guest_name, r.name AS room_name "
+            "FROM grievances gr "
+            "LEFT JOIN stays s ON gr.stay_id = s.id "
+            "LEFT JOIN guests g ON s.guest_id = g.id "
+            "LEFT JOIN rooms r ON s.room_id = r.id "
+        )
+        params: tuple = ()
+        if status:
+            sql += "WHERE gr.status = ? "
+            params = (status,)
+        sql += "ORDER BY CASE gr.severity WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, gr.created_at DESC"
+        with get_db() as conn:
+            rows = conn.execute(sql, params).fetchall()
+        return [dict(r) for r in rows]
+
+    @staticmethod
     def update_status(grievance_id: str, status: str, resolved_by: str = None) -> dict | None:
         now = utcnow().isoformat()
         with get_db() as conn:

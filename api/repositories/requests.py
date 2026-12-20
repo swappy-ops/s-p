@@ -38,6 +38,26 @@ class ServiceRequestRepository:
         return [dict(r) for r in rows]
 
     @staticmethod
+    def get_all(status: str | None = None) -> list[dict]:
+        """Staff-wide queue: every service request, optionally filtered by
+        status, annotated with the guest and room it belongs to."""
+        sql = (
+            "SELECT sr.*, g.name AS guest_name, r.name AS room_name "
+            "FROM service_requests sr "
+            "LEFT JOIN stays s ON sr.stay_id = s.id "
+            "LEFT JOIN guests g ON s.guest_id = g.id "
+            "LEFT JOIN rooms r ON s.room_id = r.id "
+        )
+        params: tuple = ()
+        if status:
+            sql += "WHERE sr.status = ? "
+            params = (status,)
+        sql += "ORDER BY sr.created_at DESC"
+        with get_db() as conn:
+            rows = conn.execute(sql, params).fetchall()
+        return [dict(r) for r in rows]
+
+    @staticmethod
     def update_status(request_id: str, status: str) -> dict | None:
         now = utcnow().isoformat()
         with get_db() as conn:

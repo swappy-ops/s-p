@@ -93,3 +93,20 @@ Final case-insensitive repository scan: **0 matches**.
 5. Decide and configure a payment provider before advertising online payment. Portal online/QR payment is intentionally unavailable; staff settlement is the only recorded payment path.
 6. Verify deployment TLS/trusted-origin policy, production backup and restore, operational secrets and a production-copy migration rehearsal. No real production database was opened or modified.
 7. Existing Figma file discovery/reuse remains unverified because the authenticated Figma browser session was unavailable and no file-list/search API was exposed.
+
+## Post-report fixes (20 December 2026)
+
+Re-verified: `python -m pytest -q` → 16 passed; `python tests/test_e2e.py` → 20 passed, 0 failed; `node --check` on all edited inline scripts → clean; staff-wide request queue, menu toggle and `/dashboard/` validated against a disposable database with live HTTP checks.
+
+Fixed since the report above:
+
+1. **Dead-end guest requests (the largest hole).** `GET /api/grievances` and `GET /api/service-requests` now accept no `stay_id` and return the staff-wide open queue annotated with guest and room names. The Family App gained a **Requests tab** (badge count, resolve/done/decline actions) and the Operations Board renders the same queue. Previously these flows were write-only: guests could file complaints, cleaning and concierge requests that no staff screen could read.
+2. **`/dashboard/` was a Firebase-era relic.** It loaded `firebase-app-compat.js` against the abandoned `stars-and-pines-ridge` RTDB and showed no V2 data. It is now a live operations board on the FastAPI API, in the Vetiver design language (`shared/vetiver.css`).
+3. **Sessions died on restart.** `SP_TOKEN_SECRET` now falls back to a persisted file beside the database (`.sp_token_secret`) instead of a random per-process value, so staff logins survive restarts on hosts without env configuration. Setting the env var explicitly remains the recommendation for shared servers.
+4. **Guest portal failed silently.** Order polling now distinguishes an expired token (clear "Access ended" overlay), a cold/unreachable server (offline banner, retry), and code validation errors (cold-start message no longer says "invalid code"). Serving `guest-portal/old guest-portal.html` (stale pre-audit file) is removed; the path returns 404.
+5. **Order-ready alert.** The portal shows a persistent "Just served" banner when an active order turns served, while the tab is open (push/WhatsApp still absent, per blockers).
+6. **Menu sold-out had no UI.** `POST /api/menu/{id}/toggle` is now reachable from the Family App inventory tab.
+7. **Backups were unsafe.** `scripts/backup.py` uses the SQLite online backup API (WAL-safe), honours `SP_BACKUP_DIR`, and `scripts/restore.py` (new) verifies `PRAGMA integrity_check` before restoring and keeps a safety copy of the current database.
+8. **Vetiver design language** extracted from the property's printed menu (`docs/DESIGN_SYSTEM.md`) is applied across guest entry, guest portal, family app and cafe via the shared `shared/vetiver.css`.
+
+Still open from the blockers above: role matrix (any authenticated staff can do everything), payment provider, WhatsApp sender, reservations/GST/refunds/audit log, process-wide rate limit across workers, and the stale `provision/` Firebase-era deployment files.

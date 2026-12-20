@@ -10,7 +10,35 @@ import time
 from collections import defaultdict, deque
 from threading import Lock
 
-_TOKEN_SECRET = os.environ.get("SP_TOKEN_SECRET") or secrets.token_urlsafe(48)
+def _resolve_token_secret() -> str:
+    """Prefer SP_TOKEN_SECRET, then a file beside the database so tokens survive
+    restarts (a host without env configuration would otherwise log everyone out
+    on every boot, invalidating every staff and session mid-shift)."""
+    secret = os.environ.get("SP_TOKEN_SECRET")
+    if secret:
+        return secret
+    db_path = os.environ.get(
+        "SP_DB_PATH",
+        str(os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + os.sep + "sp_v2.db"),
+    )
+    secret_file = os.path.join(os.path.dirname(os.path.abspath(db_path)), ".sp_token_secret")
+    try:
+        with open(secret_file, "r", encoding="utf-8") as handle:
+            stored = handle.read().strip()
+        if stored:
+            return stored
+    except OSError:
+        pass
+    generated = secrets.token_urlsafe(48)
+    try:
+        with open(secret_file, "w", encoding="utf-8") as handle:
+            handle.write(generated)
+    except OSError:
+        pass  # read-only disk: fall back to the ephemeral secret
+    return generated
+
+
+_TOKEN_SECRET = _resolve_token_secret()
 _TOKEN_TTL_SECONDS = 8 * 60 * 60
 _PIN_ITERATIONS = 310_000
 _LOGIN_LIMIT = 8

@@ -88,7 +88,9 @@ const API = {
         await ensureStaffSession();
         return this.request(method, path, body);
       }
-      throw new Error(err.detail || `${res.status} ${res.statusText}`);
+      const error = new Error(err.detail || `${res.status} ${res.statusText}`);
+      error.status = res.status;
+      throw error;
     }
     return res.json();
   },
@@ -128,6 +130,9 @@ const API = {
   // ─── Menu ───
   getMenu() { return this.get("/api/menu"); },
   getAvailableMenu() { return this.get("/api/menu/available"); },
+  toggleMenuItem(itemId, isAvailable) {
+    return this.post(`/api/menu/${encodeURIComponent(itemId)}/toggle?is_available=${isAvailable ? "true" : "false"}`, null);
+  },
 
   // ─── Orders ───
   createOrder(data) { return this.post("/api/orders", data); },
@@ -168,6 +173,7 @@ const API = {
   createGrievance(data) { return this.post("/api/grievances", data); },
   createPortalGrievance(token, data) { return this.post(`/api/portal/${encodeURIComponent(token)}/grievances`, data); },
   getGrievances(stayId) { return this.get(`/api/grievances?stay_id=${encodeURIComponent(stayId)}`); },
+  getOpenGrievances() { return this.get("/api/grievances?status=open"); },
   getPortalGrievances(token) { return this.get(`/api/portal/${encodeURIComponent(token)}/grievances`); },
   updateGrievanceStatus(id, status, staffName) {
     return this.post(`/api/grievances/${id}/status?status=${encodeURIComponent(status)}&staff_name=${encodeURIComponent(staffName || '')}`, {});
@@ -187,6 +193,7 @@ const API = {
       : `/api/service-requests?stay_id=${encodeURIComponent(stayId)}`;
     return this.get(url);
   },
+  getOpenServiceRequests() { return this.get("/api/service-requests?status=requested"); },
   getPortalServiceRequests(token, type) {
     const suffix = type ? `?request_type=${encodeURIComponent(type)}` : "";
     return this.get(`/api/portal/${encodeURIComponent(token)}/service-requests${suffix}`);

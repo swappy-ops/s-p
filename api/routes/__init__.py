@@ -528,8 +528,10 @@ def create_grievance(req: GrievanceRequest):
 
 
 @router.get("/grievances")
-def get_grievances(stay_id: str):
-    return GrievanceRepository.get_by_stay(stay_id)
+def get_grievances(stay_id: Optional[str] = None, status: Optional[str] = None):
+    if stay_id:
+        return GrievanceRepository.get_by_stay(stay_id)
+    return GrievanceRepository.get_all(status)
 
 
 @router.post("/grievances/{grievance_id}/status")
@@ -574,8 +576,13 @@ def create_service_request(req: ServiceRequestCreate):
 
 
 @router.get("/service-requests")
-def get_service_requests(stay_id: str, request_type: Optional[str] = None):
-    return ServiceRequestRepository.get_by_stay(stay_id, request_type)
+def get_service_requests(stay_id: Optional[str] = None, request_type: Optional[str] = None, status: Optional[str] = None):
+    if stay_id:
+        return ServiceRequestRepository.get_by_stay(stay_id, request_type)
+    rows = ServiceRequestRepository.get_all(status)
+    if request_type:
+        rows = [r for r in rows if r.get("request_type") == request_type]
+    return rows
 
 
 @router.post("/service-requests/{request_id}/status")

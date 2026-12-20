@@ -47,6 +47,7 @@ body { background: var(--ground); color: var(--cream); font-family: 'DM Sans', s
 .tab-bar::-webkit-scrollbar { display: none; }
 .tab-btn { padding: 14px 18px; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-size: .6rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); transition: all .2s; white-space: nowrap; font-family: 'DM Sans', sans-serif; }
 .tab-btn.active { border-bottom-color: var(--gold); color: var(--gold); }
+.tab-btn .count-badge { display: inline-block; min-width: 16px; padding: 0 5px; margin-left: 6px; border-radius: 8px; background: #b05050; color: #fff; font-size: .6rem; line-height: 16px; text-align: center; }
 
 .tab-content { display: none; padding: 24px; max-width: 1480px; margin: 0 auto; }
 .tab-content.active { display: block; }
@@ -175,6 +176,7 @@ body { background: var(--ground); color: var(--cream); font-family: 'DM Sans', s
 <div class="tab-bar">
   <button class="tab-btn active" onclick="switchTab('dashboard', this)">Dashboard</button>
   <button class="tab-btn" onclick="switchTab('kitchen', this)">Kitchen</button>
+  <button class="tab-btn" onclick="switchTab('requests', this)">Requests<span id="requests-badge"></span></button>
   <button class="tab-btn" onclick="switchTab('inventory', this)">Inventory</button>
   <button class="tab-btn" onclick="switchTab('checkout', this)">Checkout</button>
 </div>
@@ -214,6 +216,20 @@ body { background: var(--ground); color: var(--cream); font-family: 'DM Sans', s
   <div id="inventory-content">
     <div class="loading"><div class="spinner"></div>Loading inventory...</div>
   </div>
+  <div class="section-label">Menu Availability</div>
+  <div id="menu-availability">
+    <div class="loading"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- ─── REQUESTS TAB ─── -->
+<div class="tab-content" id="panel-requests">
+  <div class="section-label">Guest Grievances</div>
+  <div id="requests-grievances"><div class="loading"><div class="spinner"></div></div></div>
+  <div class="section-label">Cleaning Queue</div>
+  <div id="requests-cleaning"><div class="loading"><div class="spinner"></div></div></div>
+  <div class="section-label">Service Requests</div>
+  <div id="requests-service"><div class="loading"><div class="spinner"></div></div></div>
 </div>
 
 <!-- ─── CHECKOUT TAB ─── -->
@@ -252,6 +268,7 @@ function switchTab(name, btn) {
   document.getElementById('panel-' + name).classList.add('active');
   btn.classList.add('active');
   if (name === 'checkout') loadCheckoutStays();
+  if (name === 'requests') loadRequests();
 }
 
 // ─── REFRESH ALL ───
@@ -264,6 +281,122 @@ async function refreshAll() {
   } catch (e) {
     // Silently fail on refresh
   }
+  loadRequests();
+}
+
+// ─── REQUESTS (grievances · cleaning · service) ───
+let requestsData = { grievances: [], cleaning: [], service: [] };
+
+async function loadRequests() {
+  try {
+    const [grievances, cleaning, service] = await Promise.all([
+      API.getOpenGrievances(), API.getPendingCleaning(), API.getOpenServiceRequests(),
+    ]);
+    requestsData = { grievances, cleaning, service };
+    renderRequests();
+  } catch (e) {
+    // keep last known list; staff can hit Refresh
+  }
+  loadMenuAvailability();
+}
+
+// ─── MENU AVAILABILITY (sold-out toggle) ───
+async function loadMenuAvailability() {
+  const el = document.getElementById('menu-availability');
+  if (!el) return;
+  try {
+    const menu = await API.getMenu();
+    let html = '';
+    for (const [cat, items] of Object.entries(menu || {})) {
+      html += `<div class="card">
+        <div class="card-title">${escHtml(cat)}</div>
+        ${(items || []).map(i => `
+          <div class="inv-item">
+            <div>
+              <div class="name">${escHtml(i.name)}</div>
+              <div style="font-size:0.65rem;color:var(--earth);">₹${Number(i.price).toFixed(0)}</div>
+            </div>
+            <button class="inv-btn" style="${i.is_available ? '' : 'border-color:var(--red-soft);color:var(--red-soft);'}"
+              onclick="toggleMenu(${jsArg(i.id)}, ${i.is_available ? 'false' : 'true'})">${i.is_available ? 'Available' : 'Sold out'}</button>
+          </div>`).join('')}
+      </div>`;
+    }
+    el.innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--earth)">No menu items</div>';
+  } catch (e) {
+    el.innerHTML = '<div style="text-align:center;padding:20px;color:var(--earth)">Could not load the menu.</div>';
+  }
+}
+
+async function toggleMenu(itemId, isAvailable) {
+  try {
+    await API.toggleMenuItem(itemId, isAvailable);
+    showToast(isAvailable ? 'Back on the menu' : 'Marked sold out');
+    loadMenuAvailability();
+  } catch (e) {
+    showToast('Failed: ' + e.message);
+  }
+}
+
+function renderRequests() {
+  const { grievances, cleaning, service } = requestsData;
+  const open = grievances.length + cleaning.length + service.length;
+  const badge = document.getElementById('requests-badge');
+  if (badge) badge.innerHTML = open > 0 ? `<span class="count-badge">${open}</span>` : '';
+
+  const empty = '<div style="text-align:center;padding:20px;color:var(--earth)">Nothing waiting</div>';
+  const ago = iso => { const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return m < 60 ? `${m}m ago` : `${Math.round(m / 60)}h ago`; };
+
+  document.getElementById('requests-grievances').innerHTML = grievances.length ? grievances.map(g => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <div class="card-title">${escHtml(g.type)} <span style="color:var(--red-soft);font-size:.65rem;text-transform:uppercase;">${escHtml(g.severity)}</span></div>
+          <div class="card-subtitle">${escHtml(g.guest_name || 'Guest')}${g.room_name ? ' · ' + escHtml(g.room_name) : ''} · ${ago(g.created_at)}</div>
+          <div style="font-size:.82rem;margin-top:6px;">${escHtml(g.message)}</div>
+        </div>
+        <button class="btn-serve" onclick="resolveGrievance(${jsArg(g.id)})">Resolve</button>
+      </div>
+    </div>`).join('') : empty;
+
+  document.getElementById('requests-cleaning').innerHTML = cleaning.length ? cleaning.map(c => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <div class="card-title">${escHtml(c.room_name || 'Room')}</div>
+          <div class="card-subtitle">${escHtml(c.guest_name || 'Guest request')} · ${ago(c.requested_at)}</div>
+          ${c.notes ? `<div style="font-size:.82rem;margin-top:6px;">${escHtml(c.notes)}</div>` : ''}
+        </div>
+        <button class="btn-serve" onclick="finishCleaning(${jsArg(c.id)})">Done</button>
+      </div>
+    </div>`).join('') : empty;
+
+  document.getElementById('requests-service').innerHTML = service.length ? service.map(r => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <div class="card-title">${escHtml(r.type || r.request_type)}</div>
+          <div class="card-subtitle">${escHtml(r.guest_name || 'Guest')}${r.room_name ? ' · ' + escHtml(r.room_name) : ''} · ${escHtml(r.request_type)} · ${ago(r.created_at)}</div>
+          ${r.notes ? `<div style="font-size:.82rem;margin-top:6px;">${escHtml(r.notes)}</div>` : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button class="btn-serve" onclick="updateServiceReq(${jsArg(r.id)}, 'completed')">Done</button>
+          <button class="btn-cancel" onclick="updateServiceReq(${jsArg(r.id)}, 'declined')">Decline</button>
+        </div>
+      </div>
+    </div>`).join('') : empty;
+}
+
+async function resolveGrievance(id) {
+  try { await API.updateGrievanceStatus(id, 'resolved', (API.staff && API.staff.name) || 'Staff'); showToast('Grievance resolved'); loadRequests(); }
+  catch (e) { showToast('Failed: ' + e.message); }
+}
+async function finishCleaning(id) {
+  try { await API.updateCleaningStatus(id, 'done'); showToast('Cleaning marked done'); loadRequests(); }
+  catch (e) { showToast('Failed: ' + e.message); }
+}
+async function updateServiceReq(id, status) {
+  try { await API.updateServiceRequestStatus(id, status); showToast('Request ' + status); loadRequests(); }
+  catch (e) { showToast('Failed: ' + e.message); }
 }
 
 // ─── DASHBOARD ───

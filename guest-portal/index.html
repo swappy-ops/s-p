@@ -556,8 +556,12 @@ label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mi
         roomId: data.room_id,
       };
       enterPortal();
-    }).catch(function() {
-      showToast('Invalid access code. Please check with the front desk.');
+    }).catch(function(err) {
+      if (err && (err.status === 401 || err.status === 403)) {
+        showToast('Invalid access code. Please check with the front desk.');
+      } else {
+        showToast('Cannot reach the lodge server yet. The first load can take a minute, please try again.');
+      }
     });
   };
 
@@ -1015,18 +1019,73 @@ label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mi
 
   var orderPollInterval = null;
   var lastOrderCount = 0;
+  var pollFailures = 0;
+
+  function showOfflineBanner() {
+    var b = document.getElementById('portal-offline');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'portal-offline';
+      b.style.cssText = 'position:fixed;top:0;left:0;right:0;background:var(--red,#8c2f2f);color:var(--cream);padding:8px 14px;font-size:12px;text-align:center;z-index:300;';
+      b.textContent = 'Connection to the lodge lost. Retrying automatically…';
+      document.body.appendChild(b);
+    }
+    b.style.display = 'block';
+  }
+
+  function hideOfflineBanner() {
+    var b = document.getElementById('portal-offline');
+    if (b) b.style.display = 'none';
+  }
+
+  function showSessionEnded(reason) {
+    if (document.getElementById('portal-session-ended')) return;
+    if (orderPollInterval) { clearInterval(orderPollInterval); orderPollInterval = null; }
+    var overlay = document.createElement('div');
+    overlay.id = 'portal-session-ended';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(20,18,15,.92);color:var(--cream);z-index:400;display:flex;align-items:center;justify-content:center;padding:24px;';
+    overlay.innerHTML = '<div style="max-width:340px;text-align:center;">' +
+      '<div style="font-size:1.4rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;">Access ended</div>' +
+      '<div style="font-size:.9rem;line-height:1.6;opacity:.85;">' + escHtml(reason) + ' Please check with the front desk to continue using your portal.</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+  }
 
   function startOrderPolling() {
     if (orderPollInterval) clearInterval(orderPollInterval);
     orderPollInterval = setInterval(function() {
       if (!guestData || !guestData.stayId) return;
       API.getPortalOrders(guestData.token).then(function(orders) {
+        pollFailures = 0;
+        hideOfflineBanner();
         updateKitchenStatus(orders);
-      }).catch(function() {});
+      }).catch(function(err) {
+        if (err && err.status === 401) {
+          showSessionEnded('Your access code is no longer active.');
+          return;
+        }
+        pollFailures += 1;
+        if (pollFailures >= 2) showOfflineBanner();
+      });
     }, 15000);
   }
 
+  var prevOrderStatus = {};
+  var readyOrders = {};
+
   function updateKitchenStatus(orders) {
+    // Detect an order becoming ready (preparing -> served) and remember it.
+    orders.forEach(function(o) {
+      var prev = prevOrderStatus[o.id];
+      if (prev && (prev === 'pending' || prev === 'preparing') && o.status === 'served') {
+        readyOrders[o.id] = { items: (o.items || []).map(function(i) { return Number(i.quantity) + 'x ' + escHtml(i.item_name); }).join(', '), at: Date.now() };
+      }
+      prevOrderStatus[o.id] = o.status;
+    });
+    Object.keys(readyOrders).forEach(function(id) {
+      if (Date.now() - readyOrders[id].at > 5 * 60 * 1000) delete readyOrders[id];
+    });
+
     var activeOrders = orders.filter(function(o) {
       return o.status === 'pending' || o.status === 'preparing';
     });
@@ -1074,6 +1133,25 @@ label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mi
       notif.innerHTML = html;
     } else if (existingNotif) {
       existingNotif.remove();
+    }
+
+    // Order-ready banner: alert the guest when an order turns served
+    var readyBar = document.getElementById('order-ready-notif');
+    var readyIds = Object.keys(readyOrders);
+    if (readyIds.length > 0) {
+      if (!readyBar) {
+        readyBar = document.createElement('div');
+        readyBar.id = 'order-ready-notif';
+        readyBar.className = 'persistent-order-notif';
+        document.body.appendChild(readyBar);
+      }
+      var rHtml = '<div style="font-weight:600;margin-bottom:6px;color:var(--success,#4c7a52)">&#10003; Just served</div>';
+      readyIds.forEach(function(id) {
+        rHtml += '<div class="order-item"><span>' + readyOrders[id].items + '</span><span class="eta">Ready</span></div>';
+      });
+      readyBar.innerHTML = rHtml;
+    } else if (readyBar) {
+      readyBar.remove();
     }
   }
 

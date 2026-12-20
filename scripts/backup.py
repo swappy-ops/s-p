@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
 """Nightly backup of sp_v2.db.
 
-Copies the database file to the backups directory with a timestamp.
-Designed to be run via systemd timer or cron.
+Uses SQLite's online backup API, which is safe against a live WAL-mode
+database (shutil.copy2 can silently miss -wal contents). Designed to be
+run via systemd timer or cron.
 
 Usage:
     python scripts/backup.py
 """
 
-import shutil
 import os
+import sqlite3
 from datetime import datetime
 from pathlib import Path
 
-BACKUP_DIR = Path(__file__).resolve().parent.parent / "backups"
 DB_PATH = os.environ.get("SP_DB_PATH", str(Path(__file__).resolve().parent.parent / "sp_v2.db"))
+BACKUP_DIR = Path(os.environ.get("SP_BACKUP_DIR", str(Path(__file__).resolve().parent.parent / "backups")))
 
 
 def backup():
-    """Copy the database to backups/ with timestamp."""
+    """Snapshot the database into the backup directory with a timestamp."""
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -28,7 +29,13 @@ def backup():
         print(f"Database not found at {DB_PATH}")
         return
 
-    shutil.copy2(DB_PATH, backup_path)
+    source = sqlite3.connect(DB_PATH)
+    target = sqlite3.connect(backup_path)
+    try:
+        source.backup(target)
+    finally:
+        target.close()
+        source.close()
     print(f"Backup created: {backup_path}")
 
     # Clean up backups older than 30 days

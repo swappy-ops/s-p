@@ -33,9 +33,9 @@ One Python backend, one SQLite file, five single-file web apps. No cloud between
 |---|---|---|---|
 | **Guest Entry** | `/guest-entry/` | Front desk | Check guests in, assign room or dorm bed, generate the guest's portal token, share it as a QR code, check out and settle the bill |
 | **Guest Portal** | `/guest-portal/` | Guests, via QR link | Room info, food ordering, bill view, cleaning request, complaints, concierge requests, places guide, Perool store |
-| **Family App** | `/family-app/` | Owners & staff | Single-screen operations hub: live dashboard, arrivals/departures, kitchen queue, cleaning, checkout & billing, inventory, logs |
+| **Family App** | `/family-app/` | Owners & staff | Single-screen operations hub: live dashboard, arrivals/departures, kitchen queue, guest-request queue (complaints, cleaning, concierge), checkout & billing, inventory with menu sold-out toggles, logs |
 | **Cafe App** | `/cafe/?table=Table 3` | Café tables | Walk-in table ordering; orders flow straight into the same kitchen queue |
-| **Static dashboard** | `stars-and-pines-dashboard.html` | Offline fallback | Standalone dashboard page that runs without the API |
+| **Operations Board** | `/dashboard/` | Front desk / on duty | Full-screen live board (staff sign-in): occupancy, takings, kitchen, guest-request queue, arrivals/departures, rooms, low stock. Polls the API every 20 s |
 
 All frontend apps are single-file HTML (no build step, no framework install) talking to the API via [`shared/api.js`](shared/api.js), with staff routes authenticated by a bearer token issued at `/api/staff/login`.
 
